@@ -1,0 +1,94 @@
+UTILIS
+======
+Replaces the dirt background of every menu screen, and the main menu panorama, with shaders, images,
+a 6-image panorama or a slideshow. Everything is configured from files in this folder or in game.
+
+FOLDERS (inside <.minecraft>/utilis/)
+  backgrounds/       Your shader and image files (used by the GUI backgrounds and by the main menu "background" mode).
+  MainMenu/panorama/ Main menu panorama: panorama_0 ... panorama_5 (.png or .jpg), plus optional sub-folders as extra sets.
+  MainMenu/slideshow/ Images for the main menu slideshow.
+  examples/          Sample shaders. Copy one into "backgrounds" to use it.
+  utilis.cfg         Settings.
+The log is utilis/latest.log in this folder (previous run: previous.log). Shader errors and uniform
+warnings are written there, not to the Minecraft log.
+
+SETTINGS
+  In game:  Mods > Utilis > Config (screens "Backgrounds" and "Main Menu"), or, with Celeritas installed,
+            the "Backgrounds" and "Main Menu" pages of its video settings.
+  Pages:    "Backgrounds", "Main Menu" and "HUD".
+  By hand:  edit utilis.cfg. Changes are picked up automatically within a few seconds; F3+T reloads resources.
+
+1) BACKGROUNDS  ([general] in utilis.cfg)  - every screen that vanilla draws with the dirt texture
+  enabled, background (file name or "auto" = first file alphabetically), brightnessPercent (default 50),
+  zoomPercent (25-400), speedPercent (0-400, 0 freezes shaders), menuFpsLimit, safetyMarker.
+  Supported files:
+    Shaders: .fsh .frag .glsl  (GLSL #version 120, or Shadertoy-style mainImage)
+    Images:  .png .jpg .jpeg .bmp .gif (first frame)
+  Edits to the selected file are applied automatically within about a second.
+  If a shader fails to compile, the vanilla dirt background is used and the error is in the Utilis log.
+
+  Extra options (all off by default):
+    useMainMenuBackground  Outside a world, every dirt screen shows the Main Menu background instead (see 2).
+    worldTransparent       In a world, dirt screens (Controls, Language, Resource Packs, Statistics...) have no
+                           background, so the world shows through.
+    worldListDimPercent    Darkness (0-100, default 50) of the middle of lists when worldTransparent is on; 0 = fully
+                           transparent, 100 = black.
+    worldBlurPercent       Blur (0-100) of the world behind screens opened in a world; books are not blurred, and
+                           inventories, chests and chat use the HUD blur (see HUD) instead. Dual-filter Kawase blur: smooth, cheap, and the radius grows continuously.
+    worldBlurFadeMs        Milliseconds the blur takes to fade in when a screen opens and out when it closes.
+
+2) MAIN MENU  ([mainmenu] in utilis.cfg)  - independent from the Backgrounds settings
+  mode = vanilla | background | panorama | slideshow
+    vanilla    Unchanged.
+    background A shader or image from the "backgrounds" folder (background=<file or auto>).
+               Has its own brightnessPercent (default 100), zoomPercent, speedPercent and fpsLimit.
+    panorama   Six images forming a 3D cube. Put panorama_0.png ... panorama_5.png in MainMenu/panorama
+               (.jpg also works) and keep panoramaSet=auto. Extra sets: create a sub-folder with the same six
+               files and set panoramaSet=<folder name>. panoramaSet=vanilla uses the resource pack's panorama.
+               Options: panoramaBlur (0-100), zoomPercent, speedPercent (camera rotation), brightnessPercent.
+               Rendered in a single pass (vanilla needs many); blur is free. Images are limited to 2048 px.
+    slideshow  Images from MainMenu/slideshow, shown in alphabetical order (or random with slideshowShuffle).
+               slideshowInterval = seconds per image, slideshowFade = cross-fade seconds (0 = instant).
+  overlayPercent (0-100, default 100) is the strength of the whitish/dark gradient vanilla draws over the main menu
+  background; lower it (0 = none) for a clearer picture.
+  fpsLimit caps the frame rate on the main menu while a custom mode is active (0 = game default).
+  If a mode cannot be loaded (no files, missing panorama face, broken shader) the vanilla panorama is used and
+  the reason is in the Utilis log.
+
+2b) PANORAMA MOTION  ([panorama] in utilis.cfg)  - used when the Main Menu mode is panorama
+  motion = spin | sway | drift | still
+    spin   Endless turn at yawSpeed (tenths of a degree per second, negative = other way). Defaults = vanilla.
+    sway   Smooth swing left and right: swayRange (degrees to each side) and swayPeriod (seconds per swing).
+    drift  Slow wandering that practically never repeats: driftRange (degrees) and driftSpeed (percent).
+    still  No automatic turning.
+  Vertical: pitchBase (look angle, vanilla 20), pitchRange (nod amplitude, vanilla 25), pitchPeriod (seconds, vanilla 126),
+  rollRange (horizon tilt in degrees). breathePercent: slow zoom in and out. mouseParallax (-100..100): the view
+  leans towards the cursor (negative = away). randomStart: start every game from a random heading and phase.
+  Zoom and Animation Speed of the Main Menu page apply on top (speed scales all motion).
+
+3) HUD  ([hud] in utilis.cfg)
+  hideWithGui (default true): like modern Minecraft, a HUD hidden with F1 stays hidden while a GUI (chat, inventory...)
+  is open. Vanilla 1.12.2 draws the HUD again whenever a GUI opens.
+  keepChat (default true): the chat history stays visible while the HUD is forced hidden.
+  guiDimPercent (0-150, default 100): strength of the dark gradient vanilla draws behind a GUI opened in a world
+  (inventory, chat, ...). 100 = vanilla, 0 = no dimming, above 100 = darker.
+  blurPercent (0-100, default 0) and blurFadeMs (0-2000, default 200): blur of the world behind inventories, chests,
+  other containers and chat, with its own fade time. Independent from worldBlurPercent on the Backgrounds page.
+  hideMenuWithF1 (default true): outside a world, F1 hides the buttons, texts and overlays of the menu and shows only the
+  background; ESC (or F1) brings them back. F2 and F11 still work meanwhile.
+  Mods that draw their own HUD without Forge's overlay events are not affected.
+
+SHADER UNIFORMS
+  Native:        u_time, u_resolution, u_mouse, u_texture (vanilla dirt)
+  Shadertoy:     iResolution, iTime, iTimeDelta, iFrame, iMouse
+  GLSL Sandbox:  time, resolution, mouse (0..1)
+  The output is multiplied by the GUI dimming and the brightness setting automatically.
+
+------------------------------------------------------------------------------
+HƯỚNG DẪN NHANH (Tiếng Việt)
+  - Đặt shader/ảnh vào "backgrounds" để thay nền dirt của mọi màn hình; chỉnh sửa tệp sẽ tự áp dụng sau ~1 giây.
+  - Menu chính: chọn mode trong Mods > Utilis > Config > Main Menu (hoặc trang "Main Menu" của Celeritas).
+      panorama:  đặt 6 ảnh panorama_0 ... panorama_5 vào MainMenu/panorama (giữ panoramaSet=auto).
+      slideshow: đặt ảnh vào MainMenu/slideshow.
+      background: dùng shader/ảnh trong "backgrounds" với cài đặt riêng.
+  - Log của mod: .minecraft/utilis/latest.log. Nếu có lỗi, mod tự quay về nền gốc và ghi lý do vào log.

@@ -1,0 +1,13 @@
+[{
+    "modid": "utilis",
+    "name": "Utilis",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "description": "Client-side utilities for Minecraft 1.12.2 (Forge).\nA collection of small quality-of-life and visual features, some inspired by modern Minecraft.",
+    "authorList": ["Hưng"],
+    "logoFile": "assets/utilis/icon.png",
+    "url": "https://claude.ai/",
+    "updateUrl": "https://github.com/01vqhung-gl/MyProjects",
+    "screenshots": [],
+    "dependencies": []
+}]
