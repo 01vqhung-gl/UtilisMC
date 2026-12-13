@@ -1,0 +1,10 @@
+unifont.bin.gz contains glyph bitmaps from GNU Unifont (https://unifoundry.com/unifont/),
+copyright 1998-2024 Roman Czyborra, Paul Hardy, Qianqian Fang, Jungshik Shin, Andrew Miller and others.
+
+GNU Unifont is free software, licensed under the GNU General Public License version 2 or later,
+with the font embedding exception: "As a special exception, if you create a document which uses
+this font, and embed this font or unaltered portions of this font into the document, this font
+does not by itself cause the resulting document to be covered by the GNU General Public License."
+It is also available under the SIL Open Font License 1.1.
+
+The data file is generated from unifont.otf by tools/make_unifont.py (bitmap extraction only, no changes to the glyphs).
