@@ -1,0 +1,113 @@
+// Utilis - Forge 1.12.2 build (ForgeGradle 3 + Gradle 4.9, JDK 8).
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:3.+'
+        classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'org.spongepowered.mixin'
+apply plugin: 'eclipse'
+
+version = project.mod_version
+group = 'net.Utilis'
+archivesBaseName = 'utilis'
+
+sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = '1.8'
+compileJava.options.encoding = 'UTF-8'
+
+minecraft {
+    mappings channel: 'snapshot', version: '20171003-1.12'
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
+            property 'forge.logging.console.level', 'debug'
+            property 'fml.coreMods.load', 'net.Utilis.core.UtilisLoadingPlugin'
+            args '--tweakClass', 'org.spongepowered.asm.launch.MixinTweaker'
+        }
+    }
+}
+
+// Libraries copied into the mod jar (Mixin itself). No MixinBooter needed.
+configurations {
+    embed
+    implementation.extendsFrom(embed)
+}
+
+mixin {
+    // Must match "refmap" in utilis.mixin.json.
+    add sourceSets.main, 'mixins.utilis.refmap.json'
+}
+
+repositories {
+    mavenCentral()
+    maven { name = 'Sponge'; url = 'https://repo.spongepowered.org/repository/maven-public/' }
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2860'
+
+    // Optional: Celeritas (Java 8 build), used only by net.Utilis.compat.celeritas.
+    compileOnly fileTree(dir: 'libs', include: ['*.jar'])
+
+    // Mixin is bundled into the jar (like a classic embedded-Mixin mod), so Utilis works
+    // with or without MixinBooter. Forge already provides these on the game classpath.
+    embed('org.spongepowered:mixin:0.8.5') {
+        exclude group: 'com.google.guava'
+        exclude group: 'commons-io'
+        exclude group: 'com.google.code.gson'
+        exclude group: 'org.apache.logging.log4j'
+    }
+
+    annotationProcessor 'org.ow2.asm:asm-debug-all:5.2'
+    annotationProcessor 'com.google.guava:guava:30.0-jre'
+    annotationProcessor 'com.google.code.gson:gson:2.8.9'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'mcversion', '1.12.2'
+    filesMatching('mcmod.info') {
+        expand 'version': project.version, 'mcversion': '1.12.2'
+    }
+}
+
+jar {
+    from {
+        configurations.embed.collect { it.isDirectory() ? it : zipTree(it) }
+    } {
+        exclude 'META-INF/MANIFEST.MF', 'META-INF/maven/**', 'META-INF/*.RSA', 'META-INF/*.SF', 'META-INF/*.DSA'
+
+        // Forge 1.12 scans every class of a mod jar with ASM 5, which cannot read the Java 9+
+        // classes of Mixin's ModLauncher support. 1.12 uses LaunchWrapper, so they are not needed.
+        exclude 'module-info.class', 'META-INF/versions/**'
+        exclude 'META-INF/services/cpw.mods.*'
+        exclude 'org/spongepowered/asm/launch/MixinLaunchPlugin.class'
+        exclude 'org/spongepowered/asm/launch/MixinTransformationService.class'
+        exclude 'org/spongepowered/asm/launch/platform/container/ContainerHandleModLauncherEx*.class'
+    }
+
+    manifest {
+        attributes([
+            'TweakClass'                 : 'org.spongepowered.asm.launch.MixinTweaker',
+            'TweakOrder'                 : '0',
+            'FMLCorePlugin'              : 'net.Utilis.core.UtilisLoadingPlugin',
+            'FMLCorePluginContainsFMLMod': 'true',
+            'ForceLoadAsMod'             : 'true',
+            'Specification-Title'        : 'utilis',
+            'Specification-Version'      : '1',
+            'Implementation-Title'       : project.name,
+            'Implementation-Version'     : "${version}"
+        ])
+    }
+}
+
+jar.finalizedBy('reobfJar')
